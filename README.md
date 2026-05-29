@@ -3,12 +3,19 @@
 **The Trade Partner** - Automated Trading Alerts
 
 ## 📋 Description
-This webhook server receives alerts from TradingView and sends them to Telegram channel automatically.
+This webhook server receives alerts from TradingView and sends them to **4 Telegram channels** automatically.
 
 ## 🔗 URLs
 - **Webhook:** `/webhook` (POST)
 - **Test:** `/test` (GET)
 - **Home:** `/` (GET)
+- **Channels:** `/channels` (GET)
+
+## 📊 Supported Channels
+- ✅ -1003285110655 (The Trade Partner VIP)
+- ✅ -1002195882569 (Channel 2)
+- ✅ -1002687737162 (Channel 3)
+- ✅ -1002521681892 (Channel 4)
 
 ## 📊 Supported Alerts
 - ✅ BUY SIGNAL
@@ -27,8 +34,8 @@ This webhook server receives alerts from TradingView and sends them to Telegram 
 4. Start: `gunicorn app:app`
 5. Done!
 
-## 📱 Telegram Channel
-**The Trade Partner VIP**
+## 📱 Telegram Channels
+All alerts broadcast to 4 channels simultaneously!
 
 ---
 **Created by:** Prince (The Trade Partner)

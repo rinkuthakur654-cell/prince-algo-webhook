@@ -4,15 +4,17 @@ import os
 
 app = Flask(__name__)
 
-# Telegram Config - from environment variables or hardcoded
+# Telegram Bot Token
 BOT_TOKEN = os.environ.get('BOT_TOKEN', '8273159212:AAFtoU9WBmExOoDvXs1Ujc_HGBnDWEUpNpk')
-CHAT_ID = os.environ.get('CHAT_ID', '-1003285110655')
 
-def send_telegram(message):
-    """Telegram message bhejo"""
+# Multiple Channel IDs - The Trade Partner Channels
+CHANNELS = ["-1003285110655", "-1002195882569", "-1002687737162", "-1002521681892"]
+
+def send_telegram(message, chat_id):
+    """Single channel mein message bhejo"""
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
     payload = {
-        "chat_id": CHAT_ID,
+        "chat_id": chat_id,
         "text": message,
         "parse_mode": "HTML"
     }
@@ -22,6 +24,17 @@ def send_telegram(message):
     except Exception as e:
         return {"error": str(e)}
 
+def broadcast_message(message):
+    """Sab channels mein message bhejo"""
+    results = []
+    for channel_id in CHANNELS:
+        result = send_telegram(message, channel_id)
+        results.append({
+            "channel": channel_id,
+            "sent": result.get('ok', False)
+        })
+    return results
+
 @app.route('/')
 def home():
     return """
@@ -29,6 +42,7 @@ def home():
     <p>Status: <b>Running ✅</b></p>
     <p>Webhook URL: <code>/webhook</code></p>
     <p>Test URL: <code>/test</code></p>
+    <p>Channels: <b>4</b></p>
     <br>
     <p><b>Created by:</b> The Trade Partner</p>
     """
@@ -45,12 +59,13 @@ def webhook():
         else:
             message = "⚠️ No message received"
 
-        # Telegram bhejo
-        result = send_telegram(message)
+        # Sab channels mein bhejo
+        results = broadcast_message(message)
 
         return {
             "status": "success",
-            "telegram_sent": result.get('ok', False),
+            "channels_sent": len(results),
+            "results": results,
             "message_preview": message[:100]
         }, 200
 
@@ -59,7 +74,7 @@ def webhook():
 
 @app.route('/test', methods=['GET'])
 def test():
-    """Test message bhejo"""
+    """Test message sab channels mein bhejo"""
     test_msg = """🟢 <b>BUY SIGNAL</b> 🚀
 
 📊 Direction: BUY
@@ -73,8 +88,13 @@ def test():
 📢 Education Purpose Only 📢
 🚀 Stay disciplined & manage your risk!"""
 
-    result = send_telegram(test_msg)
-    return {"test_sent": result}, 200
+    results = broadcast_message(test_msg)
+    return {"test_sent": results}, 200
+
+@app.route('/channels', methods=['GET'])
+def list_channels():
+    """Sab channels dikhao"""
+    return {"channels": CHANNELS, "count": len(CHANNELS)}, 200
 
 if __name__ == '__main__':
     app.run()
