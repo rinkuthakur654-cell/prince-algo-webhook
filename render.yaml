@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: prince-algo-webhook
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.9.0
+      - key: BOT_TOKEN
+        value: 8273159212:AAFtoU9WBmExOoDvXs1Ujc_HGBnDWEUpNpk
+      - key: CHAT_ID
+        value: -1003285110655
